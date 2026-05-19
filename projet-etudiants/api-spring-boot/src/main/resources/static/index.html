@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎓 Gestion des Étudiants</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f4f8;
+            padding: 20px;
+        }
+        header {
+            background: linear-gradient(135deg, #3b5bdb, #228be6);
+            color: white;
+            padding: 24px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+            text-align: center;
+        }
+        header h1 { font-size: 1.8rem; }
+        header p { opacity: 0.85; margin-top: 4px; }
+        #stats {
+            background: white;
+            padding: 16px 24px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+        #stats span { font-weight: 600; color: #3b5bdb; font-size: 1.1rem; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+        }
+        thead { background: #3b5bdb; color: white; }
+        th { padding: 14px 16px; text-align: left; font-weight: 600; }
+        td { padding: 12px 16px; border-bottom: 1px solid #f1f3f5; }
+        tbody tr:hover { background: #e7f5ff; transition: background 0.2s; }
+        tbody tr:last-child td { border-bottom: none; }
+        .badge {
+            display: inline-block;
+            background: #e7f5ff;
+            color: #1c7ed6;
+            padding: 2px 10px;
+            border-radius: 20px;
+            font-size: 0.82rem;
+            font-weight: 600;
+        }
+        #loading { text-align: center; padding: 40px; color: #868e96; font-size: 1.1rem; }
+        #error { background: #fff5f5; color: #e03131; padding: 16px; border-radius: 8px;
+                 border-left: 4px solid #e03131; margin-bottom: 16px; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🎓 Gestion des Étudiants</h1>
+        <p>Interface web — API Spring Boot</p>
+    </header>
+
+    <div id="error" style="display:none"></div>
+    <div id="stats" style="display:none">
+        📊 <span id="count">0</span> étudiant(s) enregistré(s)
+    </div>
+
+    <div id="loading">⏳ Chargement des étudiants...</div>
+
+    <table id="table" style="display:none">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>CIN</th>
+                <th>Nom</th>
+                <th>Date de naissance</th>
+                <th>Âge</th>
+                <th>Email</th>
+                <th>Département</th>
+                <th>Année d'inscription</th>
+            </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+    </table>
+
+    <script>
+        fetch('/api/etudiants')
+            .then(res => {
+                if (!res.ok) throw new Error('Erreur HTTP : ' + res.status);
+                return res.json();
+            })
+            .then(data => {
+                document.getElementById('loading').style.display = 'none';
+
+                const stats = document.getElementById('stats');
+                stats.style.display = 'flex';
+                document.getElementById('count').textContent = data.length;
+
+                const tbody = document.getElementById('tbody');
+                data.forEach((e, i) => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td>${i + 1}</td>
+                        <td><span class="badge">${e.cin || '-'}</span></td>
+                        <td><strong>${e.nom || '-'}</strong></td>
+                        <td>${e.dateNaissance || '-'}</td>
+                        <td>${e.age !== undefined ? e.age + ' ans' : '-'}</td>
+                        <td>${e.email || '-'}</td>
+                        <td>${e.departementNom || '-'}</td>
+                        <td>${e.anneePremiereInscription || '-'}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+
+                document.getElementById('table').style.display = 'table';
+            })
+            .catch(err => {
+                document.getElementById('loading').style.display = 'none';
+                const errDiv = document.getElementById('error');
+                errDiv.textContent = '❌ Impossible de charger les données : ' + err.message;
+                errDiv.style.display = 'block';
+            });
+    </script>
+</body>
+</html>
